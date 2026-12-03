@@ -4,10 +4,10 @@
 import numpy as np
 import unittest
 
-import sys; sys.path.append("../app")
-from orientation_averages.src.averages import (markley_average, symmetry_average, 
+#import sys; sys.path.append("../app")
+from ..src.averages import (markley_average, symmetry_average, 
                             symmetry_average_approx)
-from orientation_averages.src.quaternion_utils import (axis_angle_to_quaternion, 
+from ..src.quaternion_utils import (axis_angle_to_quaternion, 
                                     quaternion_to_axis_angle)
 
 
@@ -78,5 +78,5 @@ class TestAverages(unittest.TestCase):
             self.assertAlmostEqual(mean_angle, true_mean)
     
 
-if __name__=="__main__":
-    unittest.main()
+#if __name__=="__main__":
+#    unittest.main()

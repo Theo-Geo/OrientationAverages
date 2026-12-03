@@ -5,3 +5,6 @@ from matplotlib import pyplot as plt
 def plot_dod(*args, sym_group:str="orthorhombic"):
     ax = plt.subplot(*args)
     return 
+
+
+input_name = "CPO-DDRX"

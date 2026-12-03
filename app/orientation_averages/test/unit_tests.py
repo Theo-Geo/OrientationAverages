@@ -5,8 +5,8 @@ import numpy as np
 rng = np.random.default_rng(seed=42)
 import unittest
 
-import sys; sys.path.append("../app")
-from orientation_averages.src.quaternion_utils import (axis_angle_to_quaternion, 
+#import sys; sys.path.append("../app")
+from ..src.quaternion_utils import (axis_angle_to_quaternion, 
                                     quaternion_to_axis_angle, 
                                     quaternions_to_rotation_matrix, 
                                     rotation_matrix_to_quaternion)
@@ -29,7 +29,8 @@ class TestConversions(unittest.TestCase):
             R = quaternions_to_rotation_matrix(quat)
             quat_new = rotation_matrix_to_quaternion(R)
             self.assertTrue(all(np.abs(quat - quat_new)<1e-12) ^
-                            all(np.abs(quat + quat_new)<1e-12), f"{quat}, {quat_new}")
+                            all(np.abs(quat + quat_new)<1e-12), 
+                            f"{quat}, {quat_new}")
             R_new = quaternions_to_rotation_matrix(quat_new)
             for i in range(3):
                 for j in range(3): 
@@ -49,6 +50,6 @@ class TestSymmetrization(unittest.TestCase):
     def test_SO3_metric(self):
         pass
 
-if __name__=="__main__":
-    unittest.main()
+#if __name__=="__main__":
+#    unittest.main()
 

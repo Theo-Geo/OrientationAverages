@@ -15,7 +15,7 @@ The folder statistics contains tests for runtime and accuracy.
 - [ ] improve effiency -> don't resymmetrize if not necessary ?
 - [x] write unit tests 
 - [ ] figure out how to run a tester 
-- [x] use frobenius norm as metric instead of geodesic?  
+- [x] use frobenius norm as metric instead of geodesic
 
 ## Installation 
 
