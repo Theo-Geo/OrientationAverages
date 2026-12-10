@@ -1,10 +1,5 @@
 # Average for Crystal Orientation
 
-## Requirements 
-
-## Example usage
-
-
 # Theoretical basis
 
 Any rotation in 3D can be represented by a 3x3 orthogonal matrix that preserves orientation, formally the group $SO(3)$. For a crystal with certain symmetries there are operations that leave the crystal orientation invariant. For example, a 180° rotation around $z$ is defined by the matrix $\mathbf{P}_z = \mathrm{diag}(-1,-1,1)$, and would leave a crystal with monoclinic symmetry around $z$ invariant. Following ([Man, 2022](https://doi.org/10.1007/s10659-022-09882-8) Chapter 6), one can define the set of all symmetry operations as,
@@ -29,32 +24,37 @@ here $d(\cdot, \cdot)$ is a metric in the space of rotations.
 
 ## Definition of an Average
 
-An average in the space of rotations is defined as the rotation, which minimizes the squared distance to all samples (e.g. [moakher, 2002](https://doi.org/10.1137/S0895479801383877)),
+An average in the space of rotations is defined as the rotation, which minimizes the squared distance to all samples $\mathbf{R}_i$ weighted by $w_i$, (e.g. [moakher, 2002](https://doi.org/10.1137/S0895479801383877)),
 ```math
-:label: eqn:rotation_average
-\bar{\mathbf{R}} =  \underset{\mathbf{R}\in SO(3)}{\rm argmin}\sum_n d^2(\mathbf{R}_i,\mathbf{R}) \text{ .}
+\begin{equation}
+    \bar{\mathbf{R}} =  \underset{\mathbf{R}\in SO(3)}{\rm argmin}\sum_i w_i\ d^2(\mathbf{R}_i,\mathbf{R}) \text{ .}
+\end{equation}
 ```
 The two definitions of the metric distance we consider are the euclidean distance (e.g. straight line through the ambient space),
 ```math
-:label: eqn:rotation_euclidean_norm
-d_{\rm{eucl.}}(\mathbf{R}_1,\mathbf{R}_2) = ||\mathbf{R}_1- \mathbf{R}_2||_F
+\begin{equation}
+    d_{\rm{eucl.}}(\mathbf{R}_1,\mathbf{R}_2) = ||\mathbf{R}_1- \mathbf{R}_2||_F
+\end{equation}
 ```
-and the geodesic or Riemannian distance (e.g. arc following the curvature of the space),
+and the geodesic or Riemannian distance (i.e. arc following the curvature of the space),
 ```math
-:label: eqn:rotation_riemann_norm
+\begin{equation}
 d_{\rm{geod.}}(\mathbf{R}_1,\mathbf{R}_2) =  ||\log(\mathbf{R}_1^T\mathbf{R}_2)||_F \text{ .}
+\end{equation}
 ```
 In both cases $|| \cdot ||_F$ denotes the Frobenius norm, $||\mathbf{A}||_F:= \sqrt{\mathrm{Tr}(\mathbf{A}^T \mathbf{A}) }$. For a general crystal symmetry, the minimization problem we have to solve becomes,
 ```math
-:label: eqn:rotation_symmetry_average
-\bar{\mathbf{R}} =  \underset{\mathbf{R}\in SO(3)}{\rm argmin}\sum_i d_{SO(3)/G_{cr}}^2(\mathbf{R}_i G_{cr},\mathbf{R}G_{cr}) = \underset{\mathbf{R}\in SO(3)}{\rm argmin}\sum_i \min_{\mathbf{P}_i \in G_{cr}} d^2(\mathbf{R}_i\mathbf{P}_i,\mathbf{R}) \text{ .}
+\begin{equation}
+    \bar{\mathbf{R}} =  \underset{\mathbf{R}\in SO(3)}{\rm argmin}\sum_i w_i\ d_{SO(3)/G_{cr}}^2(\mathbf{R}_i G_{cr},\mathbf{R}G_{cr}) = \underset{\mathbf{R}\in SO(3)}{\rm argmin}\sum_i w_i\ \min_{\mathbf{P}_i \in G_{cr}} d^2(\mathbf{R}_i\mathbf{P}_i,\mathbf{R}) \text{ .}
+\end{equation}
 ```
-This is a combinatoric optimization problem for finding the optimal fundamental zone where all rotations are closest to one another. We can also rewrite the problem as a minimization problem for the objective function,
+This is a combinatoric optimization problem for finding the optimal fundamental zone, where all rotations are closest to one another. We can also rewrite the problem as a minimization problem for the objective function,
 ```math
-:label: eqn:objective_function
-F(\mathbf{R}, \{\mathbf{P}_i\}) =  \sum_i d^2(\mathbf{R}_i\mathbf{P}_i,\mathbf{R}) \text{ .}
+\begin{equation}
+    F(\mathbf{R}) =  \sum_i w_i \min_{\mathbf{P}_i \in G_{cr}} d^2(\mathbf{R}_i\mathbf{P}_i,\mathbf{R}) \text{ .}
+\end{equation}
 ```
-With the objective function we can compare different estimates for the average.
+The objective function can be formulated with the geodesic or euclidean distance. In this repository, I chose the RMS geodesic distance, or the square root of the objective function with the riemannian distance to evaluate how well an average performs. It has units of degrees and lies in the interval $[0,180\degree]$. 
 
 ## Quaternions
 
@@ -75,31 +75,40 @@ F(\bar{\mathbf{q}}, \{\mathbf{g}_i\}) = \frac{1}{\sum_j w_j}\sum_i w_i[\ 2\arcco
 ```
 where $\cdot$ is the dot product for vectors in $\mathbb{R}^4$. This is a slight generalization, as $w_i$ are weights associated with each rotation (quaternion). In the future, a distance weighting could be implemented based on these.
 
-Quaternions are also convenient as there exists a well defined average. [Markley et. al. 2007](https://arc.aiaa.org/doi/10.2514/1.28949) show that the minimization Problem defined in Equ. {math:numref}`eqn:rotation_average` for the euclidean norm Equ. {math:numref}`eqn:rotation_euclidean_norm` can be reformulated into,
+Quaternions are also convenient as there exists a well defined average. [Markley et. al. 2007](https://arc.aiaa.org/doi/10.2514/1.28949) show that the minimization Problem defined in Equ. (1) for the euclidean norm Equ. (2) can be reformulated into,
 ```math
-    :label: eqn:markley_average_maximization
+\begin{equation}
     \bar{\mathbf{q}} = \underset{\mathbf{q}\in \mathbb{H}}{\rm argmax} \ \mathbf{q}^T\mathbf{K}\mathbf{q}
+\end{equation}
 ```
 with the 4x4 traceless matrix,
 ```math
     \mathbf{K} = 4\sum_i w_i\mathbf{q}_i\mathbf{q}_i^T - \mathbf{I}_4\sum_i w_i \text{ .}
 ```
-The eigenvector corresponding to the maximum eigenvalue of $\mathbf{K}$ solves the maximization problem Equ. {math:numref}`eqn:markley_average_maximization`. As the matrix is traceless the largest eigenvalue will always be positive. I will give the result of this procedure the name $\bar{\mathbf{q}}_{\rm mk07}$ and define it as,
+The eigenvector corresponding to the maximum eigenvalue of $\mathbf{K}$ solves the maximization problem Equ. (6). As the matrix is traceless the largest eigenvalue will always be positive. I will give the result of this procedure the name $\bar{\mathbf{q}}_{\rm mk07}$ and define it as,
 ```math
     \bar{\mathbf{q}}_{\rm mk07}(\{\mathbf{q}_i\}, \{w_i\}) =  \underset{\mathbf{q}\in \mathbb{H}}{\rm argmin} \sum_i w_i d^2_{\rm eucl.}(\mathbf{R}(\mathbf{q}_i), \mathbf{R}(\mathbf{q}))
 ```
-**Note: This average is valid for general rotations** or crystals with triclinic symmetry (no symmetry objects except the identity). In the interpolator this function is called markley average.
+**Note: This average is valid for general rotations** or crystals with triclinic symmetry (no symmetry objects except the identity). 
 
 ## Algorithm
 
-I propose the following algorithm to solve the optimization problem {math:numref}`eqn:rotation_symmetry_average`. Our mean value and the set of symmetry operations will be denoted as $\bar{\mathbf{q}}^n$ and $\{\mathbf{g}^n_i\}$ for each iteration $n$. $n$ is restricted to a maximum number of iterations set to 50 as I have not seen more than 20 iteration for 1000 crystal orientations.
+I propose the following algorithm to solve the optimization problem in Equ. (4). Our mean value and the set of symmetry operations will be denoted as $\bar{\mathbf{q}}^n$ and $\{\mathbf{g}^n_i\}$ for each iteration $n$. $n$ is restricted to a maximum number of iterations set to 50 as I have not seen more than 20 iteration for 1000 crystal orientations.
 
-  1. Pick an initial guess $\bar{\mathbf{q}}^0$ and compute the objective function $F^0(\bar{\mathbf{q}}^{0}, \{\mathbf{g}_i^0\})$ with $\mathbf{g}_i^0 = (1, \mathbf{0})$ (no symmetrization).
+  1. Pick an initial guess $\bar{\mathbf{q}}^0$ and compute the objective function $F^0(\bar{\mathbf{q}}^{0})$.
   2. Project all rotations into the fundamental zone around the guess.
-     - For each quaternion $\mathbf{q}_i$, compute the geodesic distances $d_{\rm geod.}(\mathbf{q}_iG_{cr}, \bar{\mathbf{q}}^n)$ for all elements in the set $\mathbf{q}_i G_{cr}$.
-     - Pick $\mathbf{q}_i' = \mathbf{q}_i\circ\mathbf{g}_i^n$ such that $d_{\rm geod.}(\mathbf{q}_i', \bar{\mathbf{q}}^n)$ is minimal. In other words, find the representation in $\mathbf{q}_i G_{cr}$ that is closest to the current mean value.
+     - For each quaternion $\mathbf{q}_i$, compute the metric distances $d(\mathbf{q}_iG_{cr}, \bar{\mathbf{q}}^n)$ for all elements in the set $\mathbf{q}_i G_{cr}$.
+     - Pick $\mathbf{q}_i' = \mathbf{q}_i\circ\mathbf{g}_i^n$ such that $d(\mathbf{q}_i', \bar{\mathbf{q}}^n)$ is minimal. In other words, find the representation in $\mathbf{q}_i G_{cr}$ that is closest to the current mean value.
   3. Compute the markley average $\bar{q}^{n+1} = \bar{\mathbf{q}}_{\rm mk07}(\{\mathbf{q}_i'\})$.
-  4. Compute the objective function $F^{n+1}(\bar{\mathbf{q}}^{n+1}, \{\mathbf{g}_i^n\})$.
+  4. Compute the objective function $F^{n+1}(\bar{\mathbf{q}}^{n+1})$.
   5. Check if the objective function got smaller, $F^n > F^{n+1}$ ?
-     - true : repeat 2,3 and 4
-     - false: return $\bar{\mathbf{q}}^{n+1}$
+     - True : repeat 2,3 and 4
+     - False: return $\bar{\mathbf{q}}^{n}$
+
+Note that in step 2 and 4 one can choose between the euclidian or geodesic distance. In this code base this is implemented with the boolean argument ```use_euclid```. Using the euclidean distance could be considered more consistent as the algorithm hinges on the markley average defined in terms of the euclidean objective function. 
+
+### On the Initial Guess 
+
+The most consisten initial guess I could come up with, is to choose the point of minimal objective. This ensures that one does not symmetrize between two clusters of points in SO(3) and it seems to have very consistent statistics. This function is implemented as ```symmetry_average```. This requires computing the metric distance between every point, which leads to an unfavorable scaling with sample size. 
+
+To avoid this I tried a few other options for an initial guess, which can be accessed and played around with in ```symmetry_average_approx```.  
