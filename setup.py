@@ -8,7 +8,7 @@ with open("app/README.md", "r") as f:
     
 setup(
     name="orientation_averages",
-    version="0.0.10",
+    version="1.0.10",
     description="A package used to take averages of crystal orientations",
     package_dir={"": "app"},
     packages=find_packages(where="app"),
